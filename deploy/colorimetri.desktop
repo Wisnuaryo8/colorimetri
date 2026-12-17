@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Colorimetri
+Comment=Creatinine colorimeter touchscreen app
+Exec=@APP_DIR@/deploy/run.sh
+Terminal=false
+X-GNOME-Autostart-enabled=true

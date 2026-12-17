@@ -1,0 +1,79 @@
+# Device assumptions (design doc section 3). Correct them here after checking
+# the real device with the steps in docs/hardware-check.md; no code change needed.
+
+[light]
+pin = 18                 # A2, data line on GPIO18 (physical pin 12)
+count = 8                # A3
+color = [255, 255, 255]  # A4, white so R, G and B read together
+brightness = 255         # full brightness keeps PWM effects small
+order = "GRB"            # usual WS2812B order; swap if red shows as green
+socket = "/run/colorimetri-led.sock"
+
+[camera]
+model = "arducam_64mp"   # A1, Arducam 64 MP Hawkeye
+main_size = [2312, 1736]
+lens_position = 10.3     # dioptres, 1 / 0.097 m
+exposure_us = 20000      # whole multiple of 2.5 ms; replaced by the first setup
+gain = 1.0
+colour_gains = [1.6, 1.8]  # red, blue; placeholder until the first setup
+tuning_file = "arducam_64mp.json"
+
+# Adaptive ISP blocks to switch off before the first calibration (section 7.1).
+# Keys are "<algorithm>.<parameter>". Check them against the tuning file on the
+# device; an unknown key is reported on the Device screen and ignored.
+[camera.tuning_overrides]
+"rpi.contrast.ce_enable" = 0
+
+[roi]
+# x, y, width, height in pixels of the main stream. Set on the device.
+sample = [1056, 700, 200, 400]
+reference = [1900, 750, 200, 200]
+
+[display]
+size = [800, 480]        # A5
+fullscreen = true
+language = "id"          # "id" or "en"
+unit = "mM"              # "mM" or "mg/dL"
+onscreen_keyboard = true
+
+[assay]
+pre_reaction_s = 300     # buffer + GSH-AuNPs
+reaction_s = 1200        # after adding the sample
+late_warning_s = 1800    # starting value, needs testing
+photos = 3
+dilutions = [1, 10, 20]
+default_dilution = 20    # A9, urine
+basis_factor = 1.0       # A7
+sample_prefix = "U-"
+blank_replicates = 10
+
+[stabilization]
+min_on_s = 30
+window_s = 5
+max_sd = 0.5
+timeout_s = 120
+poll_s = 0.5
+
+[qc]
+meta_tolerance = 0.01
+max_saturated = 0.001
+max_roi_sd = 8.0
+max_photo_sd = 1.0
+drift_warn = 1.0
+drift_hold = 3.0
+min_presence = 15.0
+max_cal_age_days = 7
+
+[storage]
+data_dir = "~/colorimetri-data"
+usb_roots = ["/media"]   # USB sticks are mounted below these folders
+min_free_gb = 1.0
+
+[security]
+technician_pin = "2468"  # change before the device is used by others
+
+[system]
+# Commands run by the Device screen. deploy/install.sh adds sudoers entries
+# for exactly these commands.
+shutdown = ["sudo", "-n", "/usr/bin/systemctl", "poweroff"]
+set_time = ["sudo", "-n", "/usr/bin/timedatectl", "set-time"]

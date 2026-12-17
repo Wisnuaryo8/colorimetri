@@ -1,0 +1,4 @@
+# On the Raspberry Pi, install PyQt5, numpy and Picamera2 from apt instead
+# (deploy/install.sh). This file is for running the simulator on a laptop.
+PyQt5>=5.15
+numpy>=1.24

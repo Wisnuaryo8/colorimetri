@@ -1,0 +1,12 @@
+[Unit]
+Description=colorimetri WS2812B LED service
+After=local-fs.target
+
+[Service]
+Type=simple
+ExecStart=@APP_DIR@/.venv/bin/python @APP_DIR@/services/led_service.py --config @APP_DIR@/config/device.toml
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

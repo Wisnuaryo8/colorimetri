@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Data made by the app (database, photos, simulator runs, exports)
+data/
+data-sim/
+*.db
+*.db-wal
+*.db-shm
+colorimetri-data/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
