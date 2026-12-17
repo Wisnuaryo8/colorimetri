@@ -18,6 +18,13 @@ from app.hardware.base import CameraError, Frame
 
 FAILURES = ("drift", "bubble", "saturated", "empty", "camera")
 
+# Lamp output with the "drift" failure on, relative to calibration. A step and
+# not a ramp: a real lamp changes far more slowly than the second it takes to
+# shoot three photos, but in the sped-up simulator a ramp in assay time would
+# move between those photos by an amount that depends on how fast the
+# computer renders them.
+_DRIFT_FACTOR = 0.95
+
 _BASE_EXPOSURE = 20000.0
 _BASE_GAINS = (1.6, 1.8)
 _BEST_LENS = 10.3
@@ -43,7 +50,6 @@ class SimWorld:
         self.cuvette_offset = np.zeros(3)      # pipetting and reaction scatter
         self.insert_offset = np.zeros(3)       # changes each time the cuvette is reinserted
         self.failures: set[str] = set()
-        self.failure_since: dict[str, float] = {}
         self.next_sample_mM: float | None = None   # None = random
         self.sample_truth: dict[int, float] = {}
         self._offsets: dict[int, np.ndarray] = {}
@@ -53,7 +59,6 @@ class SimWorld:
         with self.lock:
             if enabled:
                 self.failures.add(name)
-                self.failure_since[name] = self.clock.mono()
             else:
                 self.failures.discard(name)
 
@@ -91,7 +96,7 @@ class SimWorld:
         t = self.clock.mono() - self.light_on_since
         factor = 1 - 0.012 * math.exp(-t / 10.0)
         if "drift" in self.failures:
-            factor *= max(0.5, 1 - 0.0008 * (self.clock.mono() - self.failure_since["drift"]))
+            factor *= _DRIFT_FACTOR
         return factor
 
 

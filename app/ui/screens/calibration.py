@@ -268,23 +268,29 @@ class CalibrationScreen(Screen):
     def tick(self) -> None:
         if self.sid is None:
             return
-        ready, idle = [], []
+        ready, idle, waiting = [], [], []
         for run in self.ctx.db.session_runs(self.sid):
             b = self.row_buttons.get(run["id"])
             if b is None:
                 continue
             text, ph = self.row_state(run)
             b.setText(f"{run_title(run)}\n{text}")
-            if run["status"] is None and ph.name == READY:
+            if run["status"] is not None:
+                continue
+            if ph.name == READY:
                 ready.append(run)
             elif ph.name == IDENTITY:
                 idle.append(run)
+            else:
+                waiting.append(run)
         if ready:
             self.hint.setText(t("hint_photo", label=run_title(ready[0])))
         elif idle:
             self.hint.setText(t("hint_start", label=run_title(idle[0])))
-        else:
+        elif waiting:
             self.hint.setText(t("hint_wait"))
+        else:
+            self.hint.setText(t("hint_all_done"))
 
     def refresh_curve(self) -> None:
         cal_svc = self.win.calibration

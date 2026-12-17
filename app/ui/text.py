@@ -247,6 +247,8 @@ S: dict[str, tuple[str, str]] = {
                    "Start the next cuvette: {label}. Leave about 2 min between cuvettes."),
     "hint_wait": ("Semua kuvet sudah dimulai. Tunggu timer.", "All cuvettes started. Wait for "
                   "the timers."),
+    "hint_all_done": ("Semua kuvet sudah difoto. Periksa kurva, lalu aktifkan.",
+                      "Every cuvette is photographed. Check the curve, then activate."),
     "row_not_started": ("belum disiapkan", "not prepared"),
     "row_pre": ("pra-reaksi {time}", "pre-reaction {time}"),
     "row_add": ("tambahkan standar", "add the standard"),
